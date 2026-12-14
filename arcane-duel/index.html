@@ -153,7 +153,7 @@ footer{color:var(--mute);font-size:14px;margin:28px 0 8px}
         <h3>Table rulings used here</h3><ul><li>Conjuration, Evocation and Transmutation offer no Pride effect: use Hit Die loss.</li><li><b>Disruptive</b> chooses whose recorded stakes apply to the loser, win or lose. On a tie it picks one set for both. If both duelists are Disruptive, the winner chooses (on a tie, the higher Shot initiative).</li><li>“Change strategy” means change style, not slot.</li><li>No dice to reroll: no effect.</li><li>The chosen slot (or limited use) is spent.</li></ul></div>
     </div>
   </details>
-  <footer>Rules from <i>Frontiers of Eberron: Quickstone</i>, “Wands at High Noon: The Arcane Duel”. Combatants need Contributor access; anyone with view access can watch.</footer>
+  <footer>Rules from <i>Frontiers of Eberron: Quickstone</i>, “Wands at High Noon: The Arcane Duel”. Combatants must be invited by email as Editors (or Contributors, in a Team workspace). Anyone opening the page by public link can watch.</footer>
 </main>
 
 <div class="modal" id="modal"><div class="box"><h2 id="mTitle">Are you sure?</h2><p id="mText"></p><div class="row"><button class="btn" id="mYes">Yes</button><button class="btn ghost" id="mNo">Cancel</button></div></div></div>
@@ -335,7 +335,7 @@ async function claim(s){
   const snap=await ref.get();
   if(snap.exists&&snap.data()?.uid){toast('That seat is already taken.');return;}
   await ref.set({uid:me,name,robe,mods:loadMods(),locked:false,st:[{},{},{}],sh:{},pk:{},t:Date.now()});
- }catch(e){toast(canWrite===false?'You can watch, but dueling needs Contributor access.':'Could not take the seat: '+(e?.message||e?.code));}
+ }catch(e){toast(canWrite===false?'You can watch. To duel, ask the owner to invite you by email as an Editor.':'Could not take the seat: '+(e?.message||e?.code));}
 }
 
 /* ---------- dice entry widget ---------- */
@@ -407,7 +407,7 @@ function view(g){
  if(!db)return{key:'nodb',html:`<h2>Watching from outside</h2><p>Open this page on claude.ai while signed in to join or watch a duel.</p>`};
  if(!metaLoaded)return{key:'load',html:`<h2>Opening the street…</h2><p class="note">Loading the duel.</p>`};
  if(!match)return{key:'nomatch'+canWrite,html:`<h2>The street is empty</h2><p>No duel has been called yet.</p>${canWrite!==false&&me?'<button class="btn" id="open">Open the dueling ground</button>':'<p class="note">Waiting for a combatant to open the dueling ground.</p>'}`,
-  bind(){const o=$('#open');if(o)o.onclick=async()=>{o.disabled=true;try{await db.doc('meta/current').set({match:'m'+Date.now().toString(36)+rnd(999),t:Date.now()});}catch(e){toast('You need Contributor access to open a duel.');o.disabled=false;}};}};
+  bind(){const o=$('#open');if(o)o.onclick=async()=>{o.disabled=true;try{await db.doc('meta/current').set({match:'m'+Date.now().toString(36)+rnd(999),t:Date.now()});}catch(e){toast('Only invited combatants can open a duel. Ask the owner to invite you by email as an Editor.');o.disabled=false;}};}};
  if(!seatsLoaded)return{key:'loadseats',html:`<h2>Opening the street…</h2>`};
  if(g.phase==='lobby')return lobbyView(ms);
  if(g.phase==='setup')return setupView(ms);
@@ -502,7 +502,7 @@ function lobbyView(ms){
  const card=s=>{
   const S=seats[s],title=s?'Combatant 2 · the answer':'Combatant 1 · the challenger';
   if(S)return `<div class="seat"><h3>${title}</h3><p><span class="sw" style="display:inline-block;vertical-align:middle;background:${esc(S.robe)}"></span> ${b(s)} ${S.uid===me?'(you)':'has taken this seat.'}</p>${S.uid===me?'<button class="btn sm ghost" data-leave>Leave seat</button>':''}</div>`;
-  if(ms>=0||canWrite===false||!me)return `<div class="seat"><h3>${title}</h3><p class="note">Open seat.${canWrite===false?' Dueling needs Contributor access.':''}</p></div>`;
+  if(ms>=0||canWrite===false||!me)return `<div class="seat"><h3>${title}</h3><p class="note">Open seat.${canWrite===false?' You have watch-only access (public link). To duel, ask the owner to invite you by email as an Editor.':''}</p></div>`;
   return `<div class="seat"><h3>${title}</h3><label class="f">Your wizard's name<input id="nm${s}" maxlength="40" placeholder="${s?'Bram Coldwater':'Ash Vandermere'}"></label>
    <div class="robes" role="radiogroup" aria-label="Robe colour">${ROBES.map((c,i)=>`<label style="background:${c}" title="Robe colour ${i+1}"><input type="radio" name="robe${s}" value="${c}"${i===(s?1:0)?' checked':''} aria-label="Robe colour ${i+1}"></label>`).join('')}</div>
    <button class="btn" data-claim="${s}">Take this seat</button></div>`;
